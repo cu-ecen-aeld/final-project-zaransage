@@ -1,37 +1,38 @@
 #!/bin/bash
-# Script to build image for qemu.
-# Author: Siddhant Jajoo.
 
-git submodule init
-git submodule sync
-git submodule update
+TARGET="qemu"
+while getopts "m:" opt; do
+    case $opt in
+        m) TARGET=$OPTARG ;;
+        *) echo "Usage: $0 [-m qemu|rpi4]"; exit 1 ;;
+    esac
+done
 
-# local.conf won't exist until this step on first execution
-source poky/oe-init-build-env
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 
+git -C "${SCRIPT_DIR}" submodule init
+git -C "${SCRIPT_DIR}" submodule sync
+git -C "${SCRIPT_DIR}" submodule update
 
-CONFLINE="MACHINE = \"qemuarm64\""
+export TEMPLATECONF="${SCRIPT_DIR}/poky/meta-poky/conf"
+source "${SCRIPT_DIR}/poky/oe-init-build-env" "${SCRIPT_DIR}/build"
 
-cat conf/local.conf | grep "${CONFLINE}" > /dev/null
-local_conf_info=$?
-
-if [ $local_conf_info -ne 0 ];then
-	echo "Append ${CONFLINE} in the local.conf file"
-	echo ${CONFLINE} >> conf/local.conf
-	
+if [ "$TARGET" = "rpi4" ]; then
+    cp "${SCRIPT_DIR}/conf/local.conf.rpi4" conf/local.conf
 else
-	echo "${CONFLINE} already exists in the local.conf file"
+    cp "${SCRIPT_DIR}/conf/local.conf.qemu" conf/local.conf
 fi
 
-
 bitbake-layers show-layers | grep "meta-aesd" > /dev/null
-layer_info=$?
+if [ $? -ne 0 ]; then
+    bitbake-layers add-layer "${SCRIPT_DIR}/meta-aesd"
+fi
 
-if [ $layer_info -ne 0 ];then
-	echo "Adding meta-aesd layer"
-	bitbake-layers add-layer ../meta-aesd
-else
-	echo "meta-aesd layer already exists"
+if [ "$TARGET" = "rpi4" ]; then
+    bitbake-layers show-layers | grep "meta-raspberrypi" > /dev/null
+    if [ $? -ne 0 ]; then
+        bitbake-layers add-layer "${SCRIPT_DIR}/meta-raspberrypi"
+    fi
 fi
 
 set -e

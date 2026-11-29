@@ -1,0 +1,3 @@
+MACHINE = "qemuarm64"
+DL_DIR ?= "/home/dmarble/yocto-cache/downloads"
+SSTATE_DIR ?= "/home/dmarble/yocto-cache/sstate-cache"
