@@ -7,6 +7,6 @@ I will be using a consumer grade, LED based moisture meter and optical sensors t
 - [Project Overview](https://github.com/cu-ecen-aeld/final-project-zaransage/wiki/Project-Overview)
 - [Project Schedule](https://github.com/cu-ecen-aeld/final-project-zaransage/wiki/Final-Project-Assignment-Schedule-Page)
 - [StackWarden Issues](https://github.com/zaransage/StackWarden/issues)
-- [GitHub Project Board](https://github.com/users/zaransage/projects/2)
+- [GitHub Project Board](https://github.com/users/zaransage/projects/2/views/1?layout=board)
 
 ---
